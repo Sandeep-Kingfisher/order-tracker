@@ -59,6 +59,11 @@
       font-size: 16px;
     }
 
+    input:focus {
+      outline: none;
+      border-color: #1d3557;
+    }
+
     button {
       width: 100%;
       margin-top: 25px;
@@ -75,11 +80,16 @@
       background: #294d78;
     }
 
+    button:disabled {
+      background: #8291a5;
+      cursor: not-allowed;
+    }
+
     #message {
       text-align: center;
       margin-top: 18px;
       font-size: 14px;
-      color: #b42318;
+      line-height: 1.5;
     }
 
     .footer {
@@ -108,6 +118,7 @@
         type="text"
         id="username"
         placeholder="Enter your username"
+        autocomplete="username"
         required
       >
 
@@ -116,10 +127,13 @@
         type="password"
         id="password"
         placeholder="Enter your password"
+        autocomplete="current-password"
         required
       >
 
-      <button type="submit">Login</button>
+      <button type="submit" id="loginButton">
+        Login
+      </button>
 
     </form>
 
@@ -132,12 +146,85 @@
   </div>
 
   <script>
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+    const API_URL =
+      "https://order-tracker-api.sandeep010565.workers.dev";
+
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    loginForm.addEventListener("submit", async function(event) {
+
       event.preventDefault();
 
-      document.getElementById("message").textContent =
-        "Login service is not connected yet. Please try again after setup.";
+      const username =
+        document.getElementById("username").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      message.style.color = "#555";
+      message.textContent = "Checking login...";
+
+      loginButton.disabled = true;
+      loginButton.textContent = "Please wait...";
+
+      try {
+
+        const response = await fetch(API_URL + "/login", {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            username: username,
+            password: password
+          })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+          message.style.color = "#b42318";
+
+          message.textContent =
+            result.message || "Invalid username or password.";
+
+          return;
+        }
+
+        message.style.color = "#16803c";
+
+        message.textContent =
+          "Welcome " + result.user.name +
+          "! Login successful. Role: " + result.user.role;
+
+      }
+
+      catch (error) {
+
+        message.style.color = "#b42318";
+
+        message.textContent =
+          "Unable to connect to the server. Please try again.";
+
+      }
+
+      finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+
+      }
+
     });
+
   </script>
 
 </body>
