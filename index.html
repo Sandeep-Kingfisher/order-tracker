@@ -2,107 +2,434 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Tracker - Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Tracker</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f4f9;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f9;
+  color: #263238;
+}
 
-    .login-box {
-      background: white;
-      width: 100%;
-      max-width: 390px;
-      padding: 35px 28px;
-      border-radius: 12px;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-    }
+button, input, select { font-family: Arial, sans-serif; }
 
-    h2 {
-      text-align: center;
-      color: #1d3557;
-      margin-bottom: 8px;
-    }
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
 
-    .subtitle {
-      text-align: center;
-      color: #777;
-      margin-bottom: 30px;
-      font-size: 14px;
-    }
+.login-box {
+  background: white;
+  width: 100%;
+  max-width: 390px;
+  padding: 35px 28px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
 
-    label {
-      display: block;
-      margin: 16px 0 7px;
-      font-weight: bold;
-      color: #333;
-    }
+h2 {
+  text-align: center;
+  color: #1d3557;
+  margin-bottom: 8px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
 
-    input:focus {
-      outline: none;
-      border-color: #1d3557;
-    }
+.login-box label {
+  display: block;
+  margin: 16px 0 7px;
+  font-weight: bold;
+}
 
-    button {
-      width: 100%;
-      margin-top: 25px;
-      padding: 14px;
-      border: none;
-      border-radius: 6px;
-      background: #1d3557;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
+.login-box input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
 
-    button:hover {
-      background: #294d78;
-    }
+button {
+  border: none;
+  border-radius: 6px;
+  background: #1d3557;
+  color: white;
+  padding: 11px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
 
-    button:disabled {
-      background: #8291a5;
-      cursor: not-allowed;
-    }
+button:hover { background: #294d78; }
+button:disabled { background: #8291a5; cursor: not-allowed; }
 
-    #message {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
+.login-button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  font-size: 16px;
+}
 
-    .footer {
-      text-align: center;
-      color: #999;
-      font-size: 12px;
-      margin-top: 28px;
-    }
-  </style>
+#message {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.footer {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  margin-top: 28px;
+}
+
+/* Dashboard */
+
+#dashboard {
+  display: none;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: #1d3557;
+  color: white;
+  padding: 17px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.topbar h2 {
+  color: white;
+  text-align: left;
+  margin: 0;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.user-info { font-size: 13px; }
+
+.logout-button {
+  background: white;
+  color: #1d3557;
+  padding: 9px 15px;
+}
+
+.dashboard-content {
+  max-width: 1500px;
+  margin: auto;
+  padding: 22px;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.dashboard-heading h2 {
+  text-align: left;
+  margin: 0;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  background: white;
+  padding: 20px;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.summary-card .number {
+  font-size: 27px;
+  font-weight: bold;
+  color: #1d3557;
+  margin-top: 9px;
+}
+
+.summary-card .caption {
+  font-size: 13px;
+  color: #777;
+}
+
+.filters {
+  background: white;
+  padding: 18px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.filters h3 {
+  margin: 0 0 14px;
+  color: #1d3557;
+  font-size: 16px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ccd2da;
+  border-radius: 5px;
+  background: white;
+  font-size: 13px;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 13px;
+}
+
+.clear-button {
+  background: #68778a;
+}
+
+.table-container {
+  background: white;
+  border-radius: 9px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.table-header {
+  padding: 17px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e5e8ed;
+}
+
+.table-header h3 {
+  margin: 0;
+  color: #1d3557;
+  font-size: 16px;
+}
+
+.table-header span {
+  color: #777;
+  font-size: 13px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 1250px;
+  font-size: 12px;
+}
+
+th {
+  background: #edf1f6;
+  color: #34445a;
+  text-align: left;
+  padding: 12px 10px;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #edf0f3;
+  white-space: nowrap;
+}
+
+tbody tr:hover { background: #f7f9fc; }
+
+.tp-link {
+  color: #1769aa;
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.approved, .dispatched {
+  background: #e3f5e9;
+  color: #18743b;
+}
+
+.pending {
+  background: #fff2d8;
+  color: #946200;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 30px;
+  color: #777;
+}
+
+/* Item details window */
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 1000px;
+  margin: 35px auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.modal-header {
+  background: #1d3557;
+  color: white;
+  padding: 17px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.close-button {
+  background: white;
+  color: #1d3557;
+  padding: 6px 12px;
+  font-size: 20px;
+}
+
+.modal-body { padding: 20px; }
+
+.order-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.info-box {
+  background: #f4f6f9;
+  padding: 12px;
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 6px;
+}
+
+.info-value {
+  font-size: 13px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.items-heading {
+  color: #1d3557;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.item-table-wrap { overflow-x: auto; }
+
+.item-table {
+  min-width: 750px;
+}
+
+.loading-text {
+  text-align: center;
+  padding: 25px;
+  color: #666;
+}
+
+.error-text {
+  color: #b42318;
+  text-align: center;
+  padding: 20px;
+}
+
+@media (max-width: 1000px) {
+  .filter-grid { grid-template-columns: repeat(3, 1fr); }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .dashboard-content { padding: 12px; }
+  .topbar { padding: 15px; }
+  .topbar h2 { font-size: 19px; }
+  .filter-grid { grid-template-columns: 1fr; }
+  .summary-grid { gap: 9px; }
+  .summary-card { padding: 13px; }
+  .summary-card .number { font-size: 22px; }
+  .order-info { grid-template-columns: repeat(2, 1fr); }
+  .modal { padding: 8px; }
+  .modal-body { padding: 12px; }
+}
+</style>
 </head>
 
 <body>
 
+<!-- LOGIN PAGE -->
+
+<div class="login-page" id="loginPage">
   <div class="login-box">
 
     <h2>Order Tracker</h2>
@@ -131,7 +458,7 @@
         required
       >
 
-      <button type="submit" id="loginButton">
+      <button type="submit" class="login-button" id="loginButton">
         Login
       </button>
 
@@ -139,93 +466,775 @@
 
     <div id="message"></div>
 
-    <div class="footer">
-      Order Tracker Application
+    <div class="footer">Order Tracker Application</div>
+
+  </div>
+</div>
+
+
+<!-- MANAGEMENT DASHBOARD -->
+
+<div id="dashboard">
+
+  <div class="topbar">
+
+    <h2>Order Tracker - Management Dashboard</h2>
+
+    <div class="topbar-right">
+      <span class="user-info" id="loggedInUser"></span>
+      <button class="logout-button" onclick="logout()">Logout</button>
     </div>
 
   </div>
 
-  <script>
+  <div class="dashboard-content">
 
-    const API_URL =
-      "https://order-tracker-api.sandeep010565.workers.dev";
+    <div class="dashboard-heading">
+      <h2>Order Overview</h2>
+      <button onclick="loadOrders()" id="refreshButton">
+        Refresh Data
+      </button>
+    </div>
 
-    const loginForm = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
+    <!-- SUMMARY CARDS -->
 
-    loginForm.addEventListener("submit", async function(event) {
+    <div class="summary-grid">
 
-      event.preventDefault();
+      <div class="summary-card">
+        <div class="caption">Total Orders</div>
+        <div class="number" id="totalOrders">0</div>
+      </div>
 
-      const username =
-        document.getElementById("username").value.trim();
+      <div class="summary-card">
+        <div class="caption">Pending Approval</div>
+        <div class="number" id="pendingApproval">0</div>
+      </div>
 
-      const password =
-        document.getElementById("password").value;
+      <div class="summary-card">
+        <div class="caption">Approved</div>
+        <div class="number" id="approvedOrders">0</div>
+      </div>
 
-      message.style.color = "#555";
-      message.textContent = "Checking login...";
+      <div class="summary-card">
+        <div class="caption">Dispatched</div>
+        <div class="number" id="dispatchedOrders">0</div>
+      </div>
 
-      loginButton.disabled = true;
-      loginButton.textContent = "Please wait...";
+    </div>
 
-      try {
 
-        const response = await fetch(API_URL + "/login", {
+    <!-- FILTERS -->
 
-          method: "POST",
+    <div class="filters">
 
-          headers: {
-            "Content-Type": "application/json"
-          },
+      <h3>Search and Filters</h3>
 
-          body: JSON.stringify({
-            username: username,
-            password: password
-          })
+      <div class="filter-grid">
 
-        });
+        <div class="filter-group">
+          <label for="filterTP">TP Number</label>
+          <input
+            type="text"
+            id="filterTP"
+            placeholder="Enter TP number"
+          >
+        </div>
 
-        const result = await response.json();
+        <div class="filter-group">
+          <label for="filterDepartment">Department</label>
+          <select id="filterDepartment">
+            <option value="">All Departments</option>
+          </select>
+        </div>
 
-        if (!response.ok || !result.success) {
+        <div class="filter-group">
+          <label for="filterParty">Party Name</label>
+          <input
+            type="text"
+            id="filterParty"
+            placeholder="Enter party name"
+          >
+        </div>
 
-          message.style.color = "#b42318";
+        <div class="filter-group">
+          <label for="filterApproval">Approval Status</label>
+          <select id="filterApproval">
+            <option value="">All</option>
+            <option value="approved">Approved</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
 
-          message.textContent =
-            result.message || "Invalid username or password.";
+        <div class="filter-group">
+          <label for="filterDispatch">Dispatch Status</label>
+          <select id="filterDispatch">
+            <option value="">All</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
 
-          return;
-        }
+      </div>
 
-        message.style.color = "#16803c";
+      <div class="filter-actions">
+        <button class="clear-button" onclick="clearFilters()">
+          Clear Filters
+        </button>
+      </div>
 
-        message.textContent =
-          "Welcome " + result.user.name +
-          "! Login successful. Role: " + result.user.role;
+    </div>
 
-      }
 
-      catch (error) {
+    <!-- ORDERS TABLE -->
 
-        message.style.color = "#b42318";
+    <div class="table-container">
 
-        message.textContent =
-          "Unable to connect to the server. Please try again.";
+      <div class="table-header">
+        <h3>Order Register</h3>
+        <span id="recordCount">Loading records...</span>
+      </div>
 
-      }
+      <div id="ordersTable">
+        <div class="loading-text">Loading orders from database...</div>
+      </div>
 
-      finally {
+    </div>
 
-        loginButton.disabled = false;
-        loginButton.textContent = "Login";
+  </div>
+</div>
 
-      }
+
+<!-- ITEM DETAILS MODAL -->
+
+<div class="modal" id="detailsModal">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h3>Order Details</h3>
+      <button class="close-button" onclick="closeDetails()">×</button>
+    </div>
+
+    <div class="modal-body" id="detailsBody">
+      <div class="loading-text">Loading order details...</div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+const API_URL =
+  "https://order-tracker-api.sandeep010565.workers.dev";
+
+let allOrders = [];
+
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+
+/* LOGIN */
+
+loginForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const username =
+    document.getElementById("username").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  message.style.color = "#555";
+  message.textContent = "Checking login...";
+
+  loginButton.disabled = true;
+  loginButton.textContent = "Please wait...";
+
+  try {
+
+    const response = await fetch(API_URL + "/login", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        username: username,
+        password: password
+      })
 
     });
 
-  </script>
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+
+      message.style.color = "#b42318";
+
+      message.textContent =
+        result.message || "Invalid username or password.";
+
+      return;
+    }
+
+    if (result.user.role !== "Viewer") {
+
+      message.style.color = "#16803c";
+
+      message.textContent =
+        "Welcome " + result.user.name +
+        "! Login successful. Role: " + result.user.role +
+        ". The Management Dashboard is currently available for Viewer accounts.";
+
+      return;
+    }
+
+    document.getElementById("loggedInUser").textContent =
+      "Welcome, " + result.user.name + " (Viewer)";
+
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+    await loadOrders();
+
+  }
+
+  catch (error) {
+
+    message.style.color = "#b42318";
+
+    message.textContent =
+      "Unable to connect to the server. Please try again.";
+
+  }
+
+  finally {
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
+
+  }
+
+});
+
+
+/* LOAD ORDERS FROM D1 DATABASE */
+
+async function loadOrders() {
+
+  const refreshButton = document.getElementById("refreshButton");
+
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Loading...";
+
+  document.getElementById("ordersTable").innerHTML =
+    '<div class="loading-text">Loading orders from database...</div>';
+
+  try {
+
+    const response = await fetch(API_URL + "/orders");
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to load orders.");
+    }
+
+    if (!Array.isArray(result.orders)) {
+      throw new Error("The server returned an unexpected orders response.");
+    }
+
+    allOrders = result.orders;
+
+    updateSummary();
+    populateDepartments();
+    applyFilters();
+
+  }
+
+  catch (error) {
+
+    document.getElementById("ordersTable").innerHTML =
+      '<div class="error-text">' +
+      escapeHTML(error.message) +
+      '</div>';
+
+    document.getElementById("recordCount").textContent =
+      "Unable to load records";
+
+  }
+
+  finally {
+
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Refresh Data";
+
+  }
+
+}
+
+
+/* SUMMARY CARDS */
+
+function isApproved(order) {
+  return Number(order.sales_approved) === 1 ||
+         order.sales_approved === true;
+}
+
+function isDispatched(order) {
+  return Number(order.dispatched) === 1 ||
+         order.dispatched === true;
+}
+
+function updateSummary() {
+
+  const total = allOrders.length;
+
+  const approved = allOrders.filter(isApproved).length;
+
+  const dispatched = allOrders.filter(isDispatched).length;
+
+  document.getElementById("totalOrders").textContent = total;
+
+  document.getElementById("pendingApproval").textContent =
+    total - approved;
+
+  document.getElementById("approvedOrders").textContent =
+    approved;
+
+  document.getElementById("dispatchedOrders").textContent =
+    dispatched;
+
+}
+
+
+/* DEPARTMENT FILTER */
+
+function populateDepartments() {
+
+  const select = document.getElementById("filterDepartment");
+
+  const selectedValue = select.value;
+
+  const departments = [...new Set(
+    allOrders
+      .map(order => order.department)
+      .filter(value => value)
+  )].sort();
+
+  select.innerHTML =
+    '<option value="">All Departments</option>';
+
+  departments.forEach(department => {
+
+    const option = document.createElement("option");
+
+    option.value = department;
+    option.textContent = department;
+
+    select.appendChild(option);
+
+  });
+
+  select.value = selectedValue;
+
+}
+
+
+/* FILTER EVENTS */
+
+["filterTP", "filterDepartment", "filterParty",
+ "filterApproval", "filterDispatch"].forEach(id => {
+
+  document.getElementById(id).addEventListener("input", applyFilters);
+
+  document.getElementById(id).addEventListener("change", applyFilters);
+
+});
+
+
+function applyFilters() {
+
+  const tp = document.getElementById("filterTP").value
+    .trim().toLowerCase();
+
+  const department = document.getElementById("filterDepartment").value;
+
+  const party = document.getElementById("filterParty").value
+    .trim().toLowerCase();
+
+  const approval = document.getElementById("filterApproval").value;
+
+  const dispatch = document.getElementById("filterDispatch").value;
+
+  const filtered = allOrders.filter(order => {
+
+    const matchesTP =
+      String(order.tp_no || "").toLowerCase().includes(tp);
+
+    const matchesDepartment =
+      !department || order.department === department;
+
+    const matchesParty =
+      String(order.party_name || "").toLowerCase().includes(party);
+
+    const matchesApproval =
+      !approval ||
+      (approval === "approved" && isApproved(order)) ||
+      (approval === "pending" && !isApproved(order));
+
+    const matchesDispatch =
+      !dispatch ||
+      (dispatch === "dispatched" && isDispatched(order)) ||
+      (dispatch === "pending" && !isDispatched(order));
+
+    return matchesTP &&
+           matchesDepartment &&
+           matchesParty &&
+           matchesApproval &&
+           matchesDispatch;
+
+  });
+
+  displayOrders(filtered);
+
+}
+
+
+function clearFilters() {
+
+  document.getElementById("filterTP").value = "";
+  document.getElementById("filterDepartment").value = "";
+  document.getElementById("filterParty").value = "";
+  document.getElementById("filterApproval").value = "";
+  document.getElementById("filterDispatch").value = "";
+
+  applyFilters();
+
+}
+
+
+/* DISPLAY ONE ROW PER TP */
+
+function displayOrders(orders) {
+
+  document.getElementById("recordCount").textContent =
+    "Showing " + orders.length + " of " + allOrders.length + " orders";
+
+  if (orders.length === 0) {
+
+    document.getElementById("ordersTable").innerHTML =
+      '<div class="empty-message">No matching orders found.</div>';
+
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>TP No.</th>
+          <th>TP Date</th>
+          <th>Department</th>
+          <th>Party Name</th>
+          <th>Salesman</th>
+          <th>Total Cases</th>
+          <th>Approval Status</th>
+          <th>Approval Date/Time</th>
+          <th>Dispatch Status</th>
+          <th>Dispatch Date/Time</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  orders.forEach(order => {
+
+    const approvalStatus = isApproved(order);
+    const dispatchStatus = isDispatched(order);
+
+    html += `
+      <tr>
+        <td>
+          <span class="tp-link"
+            onclick="showDetails('${escapeJS(order.tp_no)}')">
+            ${escapeHTML(order.tp_no)}
+          </span>
+        </td>
+
+        <td>${escapeHTML(formatDate(order.tp_date))}</td>
+        <td>${escapeHTML(order.department)}</td>
+        <td>${escapeHTML(order.party_name)}</td>
+        <td>${escapeHTML(order.sales_man)}</td>
+        <td>${escapeHTML(order.total_cases)}</td>
+
+        <td>
+          <span class="status ${approvalStatus ? "approved" : "pending"}">
+            ${approvalStatus ? "Approved" : "Pending"}
+          </span>
+        </td>
+
+        <td>${escapeHTML(formatDateTime(order.sales_approved_at))}</td>
+
+        <td>
+          <span class="status ${dispatchStatus ? "dispatched" : "pending"}">
+            ${dispatchStatus ? "Dispatched" : "Pending"}
+          </span>
+        </td>
+
+        <td>${escapeHTML(formatDateTime(order.dispatched_at))}</td>
+      </tr>
+    `;
+
+  });
+
+  html += "</tbody></table>";
+
+  document.getElementById("ordersTable").innerHTML = html;
+
+}
+
+
+/* OPEN ITEM DETAILS WINDOW */
+
+async function showDetails(tpNo) {
+
+  const modal = document.getElementById("detailsModal");
+  const body = document.getElementById("detailsBody");
+
+  modal.style.display = "block";
+
+  body.innerHTML =
+    '<div class="loading-text">Loading order details...</div>';
+
+  try {
+
+    const url =
+      API_URL + "/order-items?tp_no=" + encodeURIComponent(tpNo);
+
+    const response = await fetch(url);
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to load order details.");
+    }
+
+    const order = result.order;
+    const items = result.items || [];
+
+    let html = `
+
+      <div class="order-info">
+
+        <div class="info-box">
+          <div class="info-label">TP Number</div>
+          <div class="info-value">${escapeHTML(order.tp_no)}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">TP Date</div>
+          <div class="info-value">${escapeHTML(formatDate(order.tp_date))}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Department</div>
+          <div class="info-value">${escapeHTML(order.department)}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Party Name</div>
+          <div class="info-value">${escapeHTML(order.party_name)}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Salesman</div>
+          <div class="info-value">${escapeHTML(order.sales_man)}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Total Cases</div>
+          <div class="info-value">${escapeHTML(order.total_cases)}</div>
+        </div>
+
+      </div>
+
+      <h3 class="items-heading">
+        Item Details (${items.length} items)
+      </h3>
+
+    `;
+
+    if (items.length === 0) {
+
+      html += '<div class="empty-message">No item lines found.</div>';
+
+    } else {
+
+      html += `
+        <div class="item-table-wrap">
+        <table class="item-table">
+
+          <thead>
+            <tr>
+              <th>Sr. No.</th>
+              <th>Brand Code</th>
+              <th>Brand Name</th>
+              <th>Size</th>
+              <th>Cases</th>
+              <th>WSP</th>
+              <th>Excise</th>
+              <th>Challan/Invoice</th>
+              <th>Company</th>
+            </tr>
+          </thead>
+
+          <tbody>
+      `;
+
+      items.forEach((item, index) => {
+
+        html += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHTML(item.brand_code)}</td>
+            <td>${escapeHTML(item.brand_name)}</td>
+            <td>${escapeHTML(item.size)}</td>
+            <td>${escapeHTML(item.case_qty)}</td>
+            <td>${escapeHTML(item.wsp)}</td>
+            <td>${escapeHTML(item.excise)}</td>
+            <td>${escapeHTML(item.challan_invoice)}</td>
+            <td>${escapeHTML(item.company)}</td>
+          </tr>
+        `;
+
+      });
+
+      html += `
+          </tbody>
+        </table>
+        </div>
+      `;
+
+    }
+
+    body.innerHTML = html;
+
+  }
+
+  catch (error) {
+
+    body.innerHTML =
+      '<div class="error-text">' +
+      escapeHTML(error.message) +
+      '</div>';
+
+  }
+
+}
+
+
+function closeDetails() {
+  document.getElementById("detailsModal").style.display = "none";
+}
+
+
+/* CLOSE MODAL WHEN CLICKING OUTSIDE */
+
+document.getElementById("detailsModal").addEventListener("click", function(event) {
+
+  if (event.target === this) {
+    closeDetails();
+  }
+
+});
+
+
+/* DATE FORMATTING */
+
+function formatDate(value) {
+
+  if (!value) return "";
+
+  const text = String(value);
+
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+  if (match) {
+    return match[3] + "-" + match[2] + "-" + match[1];
+  }
+
+  return text;
+
+}
+
+
+function formatDateTime(value) {
+
+  if (!value) return "";
+
+  return String(value).replace("T", " ");
+
+}
+
+
+/* HTML SAFETY */
+
+function escapeHTML(value) {
+
+  if (value === null || value === undefined) return "";
+
+  return String(value).replace(/[&<>"']/g, function(character) {
+
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[character];
+
+  });
+
+}
+
+
+function escapeJS(value) {
+
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r");
+
+}
+
+
+/* LOGOUT */
+
+function logout() {
+
+  allOrders = [];
+
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("loginPage").style.display = "flex";
+
+  document.getElementById("loginForm").reset();
+
+  document.getElementById("message").textContent = "";
+
+  closeDetails();
+
+}
+
+</script>
 
 </body>
 </html>
