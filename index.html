@@ -405,6 +405,21 @@ tbody tr:hover { background: #f7f9fc; }
   padding: 20px;
 }
 
+
+/* Sales Team */
+#salesDashboard { display: none; min-height: 100vh; }
+.sales-content { max-width: 1250px; margin: auto; padding: 22px; }
+.sales-note {
+  background: #fff8e6; border: 1px solid #f0d58a; color: #765400;
+  padding: 13px 16px; border-radius: 7px; margin-bottom: 16px;
+  font-size: 13px; line-height: 1.5;
+}
+.sales-table { min-width: 850px; }
+.approve-button { background: #18743b; padding: 7px 11px; }
+.approve-button:hover { background: #125b2d; }
+.approve-button:disabled { background: #8291a5; }
+.sales-status { font-weight: bold; color: #18743b; }
+
 @media (max-width: 1000px) {
   .filter-grid { grid-template-columns: repeat(3, 1fr); }
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
@@ -604,6 +619,37 @@ tbody tr:hover { background: #f7f9fc; }
 </div>
 
 
+
+<!-- SALES TEAM DASHBOARD -->
+<div id="salesDashboard">
+  <div class="topbar">
+    <h2>Order Tracker - Sales Team</h2>
+    <div class="topbar-right">
+      <span class="user-info" id="salesLoggedInUser"></span>
+      <button class="logout-button" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="sales-content">
+    <div class="dashboard-heading">
+      <h2>My Orders</h2>
+      <button onclick="loadSalesOrders()" id="salesRefreshButton">Refresh Data</button>
+    </div>
+    <div class="sales-note">
+      Please check the TP details and item lines before approving. Once approved,
+      an order cannot be approved again or reversed from this screen.
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <h3>Orders Assigned to Me</h3>
+        <span id="salesRecordCount">Loading records...</span>
+      </div>
+      <div id="salesOrdersTable">
+        <div class="loading-text">Loading your orders...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ITEM DETAILS MODAL -->
 
 <div class="modal" id="detailsModal">
@@ -630,6 +676,8 @@ const API_URL =
   "https://order-tracker-api.sandeep010565.workers.dev";
 
 let allOrders = [];
+let authToken = null;
+let currentUser = null;
 
 const loginForm = document.getElementById("loginForm");
 const message = document.getElementById("message");
@@ -683,25 +731,41 @@ loginForm.addEventListener("submit", async function(event) {
       return;
     }
 
-    if (result.user.role !== "Viewer") {
-
-      message.style.color = "#16803c";
-
-      message.textContent =
-        "Welcome " + result.user.name +
-        "! Login successful. Role: " + result.user.role +
-        ". The Management Dashboard is currently available for Viewer accounts.";
-
-      return;
+    if (!result.token) {
+      throw new Error("The server did not return an authentication token.");
     }
 
-    document.getElementById("loggedInUser").textContent =
-      "Welcome, " + result.user.name + " (Viewer)";
+    authToken = result.token;
+    currentUser = result.user;
 
     document.getElementById("loginPage").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
 
-    await loadOrders();
+    if (result.user.role === "Viewer" ||
+        result.user.role === "Admin" ||
+        result.user.role === "Dispatch") {
+
+      document.getElementById("loggedInUser").textContent =
+        "Welcome, " + result.user.name + " (" + result.user.role + ")";
+
+      document.getElementById("dashboard").style.display = "block";
+      document.getElementById("salesDashboard").style.display = "none";
+      await loadOrders();
+
+    } else if (result.user.role === "Salesman") {
+
+      document.getElementById("salesLoggedInUser").textContent =
+        "Welcome, " + result.user.name + " (Salesman)";
+
+      document.getElementById("salesDashboard").style.display = "block";
+      document.getElementById("dashboard").style.display = "none";
+      await loadSalesOrders();
+
+    } else {
+      authToken = null;
+      currentUser = null;
+      document.getElementById("loginPage").style.display = "flex";
+      throw new Error("This account role is not enabled in the application.");
+    }
 
   }
 
@@ -738,7 +802,9 @@ async function loadOrders() {
 
   try {
 
-    const response = await fetch(API_URL + "/orders");
+    const response = await fetch(API_URL + "/orders", {
+      headers: { "Authorization": "Bearer " + authToken }
+    });
 
     const result = await response.json();
 
@@ -1018,7 +1084,9 @@ async function showDetails(tpNo) {
     const url =
       API_URL + "/order-items?tp_no=" + encodeURIComponent(tpNo);
 
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      headers: { "Authorization": "Bearer " + authToken }
+    });
 
     const result = await response.json();
 
@@ -1124,6 +1192,24 @@ async function showDetails(tpNo) {
 
     }
 
+    if (currentUser && currentUser.role === "Salesman") {
+      const approved = Number(order.sales_approved) === 1 ||
+                       order.sales_approved === true;
+      html += `
+        <div style="margin-top:20px; padding-top:15px; border-top:1px solid #e5e8ed;">
+          ${
+            approved
+              ? '<div class="sales-status">This order has already been approved.</div>'
+              : `<button class="approve-button" id="approveOrderButton"
+                    onclick="approveOrder('${escapeJS(order.tp_no)}')">
+                    Approve This Order
+                 </button>`
+          }
+          <div id="approvalMessage" style="margin-top:10px;font-size:13px;"></div>
+        </div>
+      `;
+    }
+
     body.innerHTML = html;
 
   }
@@ -1154,6 +1240,149 @@ document.getElementById("detailsModal").addEventListener("click", function(event
   }
 
 });
+
+
+
+/* SALES TEAM ORDERS */
+
+async function loadSalesOrders() {
+  const button = document.getElementById("salesRefreshButton");
+  button.disabled = true;
+  button.textContent = "Loading...";
+  document.getElementById("salesOrdersTable").innerHTML =
+    '<div class="loading-text">Loading your orders...</div>';
+
+  try {
+    const response = await fetch(API_URL + "/orders", {
+      headers: { "Authorization": "Bearer " + authToken }
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Unable to load your orders.");
+    }
+
+    if (!Array.isArray(result.orders)) {
+      throw new Error("The server returned an unexpected orders response.");
+    }
+
+    allOrders = result.orders;
+    displaySalesOrders(allOrders);
+  } catch (error) {
+    document.getElementById("salesOrdersTable").innerHTML =
+      '<div class="error-text">' + escapeHTML(error.message) + '</div>';
+    document.getElementById("salesRecordCount").textContent =
+      "Unable to load records";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh Data";
+  }
+}
+
+function displaySalesOrders(orders) {
+  document.getElementById("salesRecordCount").textContent =
+    orders.length + " order(s)";
+
+  if (orders.length === 0) {
+    document.getElementById("salesOrdersTable").innerHTML =
+      '<div class="empty-message">No orders are currently assigned to your name.</div>';
+    return;
+  }
+
+  let html = `
+    <table class="sales-table">
+      <thead>
+        <tr>
+          <th>TP No.</th>
+          <th>TP Date</th>
+          <th>Department</th>
+          <th>Party Name</th>
+          <th>Total Cases</th>
+          <th>Approval Status</th>
+          <th>Approval Date/Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+  orders.forEach(order => {
+    const approved = isApproved(order);
+    html += `
+      <tr>
+        <td><span class="tp-link" onclick="showDetails('${escapeJS(order.tp_no)}')">
+          ${escapeHTML(order.tp_no)}
+        </span></td>
+        <td>${escapeHTML(formatDate(order.tp_date))}</td>
+        <td>${escapeHTML(order.department)}</td>
+        <td>${escapeHTML(order.party_name)}</td>
+        <td>${escapeHTML(order.total_cases)}</td>
+        <td>
+          <span class="status ${approved ? "approved" : "pending"}">
+            ${approved ? "Approved" : "Pending"}
+          </span>
+        </td>
+        <td>${escapeHTML(formatDateTime(order.sales_approved_at))}</td>
+        <td>
+          ${
+            approved
+              ? '<span class="sales-status">Completed</span>'
+              : `<button class="approve-button"
+                    onclick="showDetails('${escapeJS(order.tp_no)}')">
+                    Review & Approve
+                 </button>`
+          }
+        </td>
+      </tr>`;
+  });
+
+  html += "</tbody></table>";
+  document.getElementById("salesOrdersTable").innerHTML = html;
+}
+
+async function approveOrder(tpNo) {
+  const button = document.getElementById("approveOrderButton");
+  const messageBox = document.getElementById("approvalMessage");
+
+  if (!button) return;
+
+  const confirmed = window.confirm(
+    "Are you sure you want to approve TP " + tpNo +
+    "? Approval cannot be reversed."
+  );
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  messageBox.style.color = "#555";
+  messageBox.textContent = "Saving approval...";
+
+  try {
+    const response = await fetch(API_URL + "/approve", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + authToken
+      },
+      body: JSON.stringify({ tp_no: tpNo })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Approval could not be saved.");
+    }
+
+    messageBox.style.color = "#18743b";
+    messageBox.textContent = "Order approved successfully.";
+    await loadSalesOrders();
+    await showDetails(tpNo);
+  } catch (error) {
+    messageBox.style.color = "#b42318";
+    messageBox.textContent = error.message;
+    button.disabled = false;
+    button.textContent = "Approve This Order";
+  }
+}
 
 
 /* DATE FORMATTING */
@@ -1220,18 +1449,18 @@ function escapeJS(value) {
 /* LOGOUT */
 
 function logout() {
-
   allOrders = [];
+  authToken = null;
+  currentUser = null;
 
   document.getElementById("dashboard").style.display = "none";
+  document.getElementById("salesDashboard").style.display = "none";
   document.getElementById("loginPage").style.display = "flex";
 
   document.getElementById("loginForm").reset();
-
   document.getElementById("message").textContent = "";
 
   closeDetails();
-
 }
 
 </script>
