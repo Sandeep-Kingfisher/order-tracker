@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -197,7 +196,7 @@ button:disabled { background: #8291a5; cursor: not-allowed; }
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
 
@@ -433,7 +432,7 @@ tbody tr:hover { background: #f7f9fc; }
 .sales-status { font-weight: bold; color: #18743b; }
 
 @media (max-width: 1000px) {
-  .filter-grid { grid-template-columns: repeat(3, 1fr); }
+  .filter-grid { grid-template-columns: repeat(2, 1fr); }
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -817,6 +816,7 @@ loginForm.addEventListener("submit", async function(event) {
 
       document.getElementById("dashboard").style.display = "block";
       document.getElementById("salesDashboard").style.display = "none";
+      document.getElementById("dispatchDashboard").style.display = "none";
       await loadOrders();
 
     } else if (result.user.role === "Salesman") {
@@ -826,6 +826,7 @@ loginForm.addEventListener("submit", async function(event) {
 
       document.getElementById("salesDashboard").style.display = "block";
       document.getElementById("dashboard").style.display = "none";
+      document.getElementById("dispatchDashboard").style.display = "none";
       await loadSalesOrders();
 
     } else {
@@ -1386,7 +1387,7 @@ async function loadDispatchOrders() {
     allOrders = result.orders;
     const approvedOrders = allOrders.filter(isApproved);
     const pending = approvedOrders.filter(order => !isDispatched(order));
-    const completed = approvedOrders.filter(isDispatched(order));
+    const completed = approvedOrders.filter(isDispatched);
     document.getElementById("dispatchPendingCount").textContent = pending.length;
     document.getElementById("dispatchCompletedCount").textContent = completed.length;
     displayDispatchOrders(pending);
