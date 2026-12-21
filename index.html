@@ -406,6 +406,18 @@ tbody tr:hover { background: #f7f9fc; }
 }
 
 
+/* Dispatch Team */
+#dispatchDashboard { display: none; min-height: 100vh; }
+.dispatch-content { max-width: 1500px; margin: auto; padding: 22px; }
+.dispatch-note {
+  background: #eef6ff; border: 1px solid #b8d6f5; color: #174a7c;
+  padding: 13px 16px; border-radius: 7px; margin-bottom: 16px;
+  font-size: 13px; line-height: 1.5;
+}
+.dispatch-button { background: #18743b; padding: 8px 12px; }
+.dispatch-button:hover { background: #125b2d; }
+.dispatch-button:disabled { background: #8291a5; }
+
 /* Sales Team */
 #salesDashboard { display: none; min-height: 100vh; }
 .sales-content { max-width: 1250px; margin: auto; padding: 22px; }
@@ -657,6 +669,47 @@ tbody tr:hover { background: #f7f9fc; }
   </div>
 </div>
 
+
+<!-- DISPATCH TEAM DASHBOARD -->
+<div id="dispatchDashboard">
+  <div class="topbar">
+    <h2>Order Tracker - Dispatch Dashboard</h2>
+    <div class="topbar-right">
+      <span class="user-info" id="dispatchLoggedInUser"></span>
+      <button class="logout-button" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="dispatch-content">
+    <div class="dashboard-heading">
+      <h2>Orders Awaiting Dispatch</h2>
+      <button onclick="loadDispatchOrders()" id="dispatchRefreshButton">Refresh Data</button>
+    </div>
+    <div class="dispatch-note">
+      Only orders approved by the Salesman appear here. Mark an order as Dispatched
+      only after the stock has physically left the premises.
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="caption">Approved - Awaiting Dispatch</div>
+        <div class="number" id="dispatchPendingCount">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="caption">Already Dispatched</div>
+        <div class="number" id="dispatchCompletedCount">0</div>
+      </div>
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <h3>Approved Orders</h3>
+        <span id="dispatchRecordCount">Loading records...</span>
+      </div>
+      <div id="dispatchOrdersTable">
+        <div class="loading-text">Loading approved orders...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ITEM DETAILS MODAL -->
 
 <div class="modal" id="detailsModal">
@@ -747,9 +800,17 @@ loginForm.addEventListener("submit", async function(event) {
 
     document.getElementById("loginPage").style.display = "none";
 
-    if (result.user.role === "Viewer" ||
-        result.user.role === "Admin" ||
-        result.user.role === "Dispatch") {
+    if (result.user.role === "Dispatch") {
+
+      document.getElementById("dispatchLoggedInUser").textContent =
+        "Welcome, " + result.user.name + " (Dispatch)";
+      document.getElementById("dispatchDashboard").style.display = "block";
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("salesDashboard").style.display = "none";
+      await loadDispatchOrders();
+
+    } else if (result.user.role === "Viewer" ||
+               result.user.role === "Admin") {
 
       document.getElementById("loggedInUser").textContent =
         "Welcome, " + result.user.name + " (" + result.user.role + ")";
@@ -1257,6 +1318,20 @@ async function showDetails(tpNo) {
       `;
     }
 
+    if (currentUser && currentUser.role === "Dispatch") {
+      const approved = Number(order.sales_approved) === 1 || order.sales_approved === true;
+      const dispatched = Number(order.dispatched) === 1 || order.dispatched === true;
+      html += `
+        <div style="margin-top:20px; padding-top:15px; border-top:1px solid #e5e8ed;">
+          ${!approved
+            ? '<div class="sales-note">This order is not yet approved by the Salesman.</div>'
+            : dispatched
+              ? '<div class="sales-status">Already dispatched by ' + escapeHTML(order.dispatched_by || "") + ' on ' + escapeHTML(formatDateTime(order.dispatched_at)) + '.</div>'
+              : `<button class="dispatch-button" id="dispatchOrderButton" onclick="dispatchOrder('${escapeJS(order.tp_no)}')">Confirm Dispatch</button>`}
+          <div id="dispatchMessage" style="margin-top:10px;font-size:13px;"></div>
+        </div>`;
+    }
+
     body.innerHTML = html;
 
   }
@@ -1290,6 +1365,107 @@ document.getElementById("detailsModal").addEventListener("click", function(event
 
 
 
+/* DISPATCH TEAM ORDERS */
+
+async function loadDispatchOrders() {
+  const button = document.getElementById("dispatchRefreshButton");
+  button.disabled = true;
+  button.textContent = "Loading...";
+  document.getElementById("dispatchOrdersTable").innerHTML =
+    '<div class="loading-text">Loading approved orders...</div>';
+
+  try {
+    const response = await fetch(API_URL + "/orders", {
+      headers: { "Authorization": "Bearer " + authToken }
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success || !Array.isArray(result.orders)) {
+      throw new Error(result.message || "Unable to load approved orders.");
+    }
+
+    allOrders = result.orders;
+    const approvedOrders = allOrders.filter(isApproved);
+    const pending = approvedOrders.filter(order => !isDispatched(order));
+    const completed = approvedOrders.filter(isDispatched(order));
+    document.getElementById("dispatchPendingCount").textContent = pending.length;
+    document.getElementById("dispatchCompletedCount").textContent = completed.length;
+    displayDispatchOrders(pending);
+  } catch (error) {
+    document.getElementById("dispatchOrdersTable").innerHTML =
+      '<div class="error-text">' + escapeHTML(error.message) + '</div>';
+    document.getElementById("dispatchRecordCount").textContent = "Unable to load records";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh Data";
+  }
+}
+
+function displayDispatchOrders(orders) {
+  document.getElementById("dispatchRecordCount").textContent = orders.length + " order(s) awaiting dispatch";
+  if (orders.length === 0) {
+    document.getElementById("dispatchOrdersTable").innerHTML =
+      '<div class="empty-message">There are no approved orders awaiting dispatch.</div>';
+    return;
+  }
+
+  let html = `<table class="sales-table"><thead><tr>
+    <th>TP No.</th><th>TP Date</th><th>Department</th><th>Party Name</th>
+    <th>Salesman</th><th>Total Cases</th><th>Approval Date/Time</th><th>Action</th>
+    </tr></thead><tbody>`;
+  orders.forEach(order => {
+    html += `<tr>
+      <td><span class="tp-link" onclick="showDetails('${escapeJS(order.tp_no)}')">${escapeHTML(order.tp_no)}</span></td>
+      <td>${escapeHTML(formatDate(order.tp_date))}</td>
+      <td>${escapeHTML(order.department)}</td>
+      <td>${escapeHTML(order.party_name)}</td>
+      <td>${escapeHTML(order.sales_man)}</td>
+      <td>${escapeHTML(order.total_cases)}</td>
+      <td>${escapeHTML(formatDateTime(order.sales_approved_at))}</td>
+      <td><button class="dispatch-button" onclick="showDetails('${escapeJS(order.tp_no)}')">Review & Dispatch</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById("dispatchOrdersTable").innerHTML = html;
+}
+
+async function dispatchOrder(tpNo) {
+  const button = document.getElementById("dispatchOrderButton");
+  const messageBox = document.getElementById("dispatchMessage");
+  if (!button || !messageBox) return;
+
+  if (!window.confirm("Confirm that stock for TP " + tpNo + " has physically left the premises and mark it as Dispatched?")) return;
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+  messageBox.style.color = "#555";
+  messageBox.textContent = "Saving dispatch confirmation...";
+
+  try {
+    const response = await fetch(API_URL + "/dispatch", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + authToken
+      },
+      body: JSON.stringify({ tp_no: tpNo })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Dispatch confirmation could not be saved.");
+    }
+    messageBox.style.color = "#18743b";
+    messageBox.textContent = "Order marked as dispatched successfully.";
+    await loadDispatchOrders();
+    closeDetails();
+  } catch (error) {
+    messageBox.style.color = "#b42318";
+    messageBox.textContent = error.message;
+    button.disabled = false;
+    button.textContent = "Confirm Dispatch";
+  }
+}
+
+
 /* SALES TEAM ORDERS */
 
 async function loadSalesOrders() {
@@ -1315,9 +1491,8 @@ async function loadSalesOrders() {
 
     allOrders = result.orders;
 
-    // Show only orders that are still awaiting approval.
-    const pendingOrders = allOrders.filter(order => !isApproved(order));
-    displaySalesOrders(pendingOrders);
+    // Keep all assigned orders visible so Salesman can track dispatch status.
+    displaySalesOrders(allOrders);
   } catch (error) {
     document.getElementById("salesOrdersTable").innerHTML =
       '<div class="error-text">' + escapeHTML(error.message) + '</div>';
@@ -1350,6 +1525,8 @@ function displaySalesOrders(orders) {
           <th>Total Cases</th>
           <th>Approval Status</th>
           <th>Approval Date/Time</th>
+          <th>Dispatch Status</th>
+          <th>Dispatch Date/Time</th>
           <th>Action</th>
         </tr>
       </thead>
@@ -1372,6 +1549,12 @@ function displaySalesOrders(orders) {
           </span>
         </td>
         <td>${escapeHTML(formatDateTime(order.sales_approved_at))}</td>
+        <td>
+          <span class="status ${isDispatched(order) ? "dispatched" : "pending"}">
+            ${isDispatched(order) ? "Dispatched" : (approved ? "Awaiting Dispatch" : "Not Approved")}
+          </span>
+        </td>
+        <td>${escapeHTML(formatDateTime(order.dispatched_at))}</td>
         <td>
           ${
             approved
@@ -1527,6 +1710,7 @@ function logout() {
 
   document.getElementById("dashboard").style.display = "none";
   document.getElementById("salesDashboard").style.display = "none";
+  document.getElementById("dispatchDashboard").style.display = "none";
   document.getElementById("loginPage").style.display = "flex";
 
   document.getElementById("loginForm").reset();
