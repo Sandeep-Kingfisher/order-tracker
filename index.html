@@ -563,6 +563,13 @@ tbody tr:hover { background: #f7f9fc; }
         </div>
 
         <div class="filter-group">
+          <label for="filterSalesman">Salesman Name</label>
+          <select id="filterSalesman">
+            <option value="">All Salesmen</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
           <label for="filterParty">Party Name</label>
           <input
             type="text"
@@ -820,6 +827,7 @@ async function loadOrders() {
 
     updateSummary();
     populateDepartments();
+    populateSalesmen();
     applyFilters();
 
   }
@@ -913,9 +921,41 @@ function populateDepartments() {
 }
 
 
+/* SALESMAN FILTER */
+
+function populateSalesmen() {
+
+  const select = document.getElementById("filterSalesman");
+
+  const selectedValue = select.value;
+
+  const salesmen = [...new Set(
+    allOrders
+      .map(order => String(order.sales_man || "").trim())
+      .filter(value => value)
+  )].sort((a, b) => a.localeCompare(b));
+
+  select.innerHTML = '<option value="">All Salesmen</option>';
+
+  salesmen.forEach(salesman => {
+
+    const option = document.createElement("option");
+
+    option.value = salesman;
+    option.textContent = salesman;
+
+    select.appendChild(option);
+
+  });
+
+  select.value = selectedValue;
+
+}
+
+
 /* FILTER EVENTS */
 
-["filterTP", "filterDepartment", "filterParty",
+["filterTP", "filterDepartment", "filterSalesman", "filterParty",
  "filterApproval", "filterDispatch"].forEach(id => {
 
   document.getElementById(id).addEventListener("input", applyFilters);
@@ -932,6 +972,8 @@ function applyFilters() {
 
   const department = document.getElementById("filterDepartment").value;
 
+  const salesman = document.getElementById("filterSalesman").value;
+
   const party = document.getElementById("filterParty").value
     .trim().toLowerCase();
 
@@ -946,6 +988,9 @@ function applyFilters() {
 
     const matchesDepartment =
       !department || order.department === department;
+
+    const matchesSalesman =
+      !salesman || String(order.sales_man || "").trim() === salesman;
 
     const matchesParty =
       String(order.party_name || "").toLowerCase().includes(party);
@@ -962,6 +1007,7 @@ function applyFilters() {
 
     return matchesTP &&
            matchesDepartment &&
+           matchesSalesman &&
            matchesParty &&
            matchesApproval &&
            matchesDispatch;
@@ -977,6 +1023,7 @@ function clearFilters() {
 
   document.getElementById("filterTP").value = "";
   document.getElementById("filterDepartment").value = "";
+  document.getElementById("filterSalesman").value = "";
   document.getElementById("filterParty").value = "";
   document.getElementById("filterApproval").value = "";
   document.getElementById("filterDispatch").value = "";
